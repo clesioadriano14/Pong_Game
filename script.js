@@ -1,7 +1,7 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// ---------- Tela ----------
+
 function ajustarTela() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -9,23 +9,21 @@ function ajustarTela() {
 window.addEventListener("resize", ajustarTela);
 ajustarTela();
 
-// ---------- Recursos (imagem e sons) ----------
+
 const logo = new Image();
 logo.src = "oPong.png";
 
-const musica = new Audio("026491_pixel-song-8-72675.mp3");
+const musica = new Audio("AEILO_ToThatBeat.mp3");
 musica.loop = true;
 const somEsquerda = new Audio("bateuesquerdo.mp3");
 const somDireita = new Audio("bateudireita.mp3");
-const somPonto = new Audio("cute-level-up-3-189853.mp3");
+const somPonto = new Audio("cute-level-up.mp3");
 
 function tocar(som) {
   som.currentTime = 0;
-  // O navegador pode bloquear o som antes da primeira interação
-  som.play().catch(() => {});
+  som.play().catch(() => { });
 }
 
-// ---------- Classe Barra ----------
 class Barra {
   constructor(x, y, largura, altura) {
     this.x = x;
@@ -38,14 +36,13 @@ class Barra {
   mover() {
     this.y += this.velocidade;
 
-    // Não deixa sair da tela
     const metade = this.altura / 2;
     if (this.y < metade) this.y = metade;
     if (this.y > canvas.height - metade) this.y = canvas.height - metade;
   }
 
   desenhar() {
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#fc0000";
     ctx.fillRect(
       this.x - this.largura / 2,
       this.y - this.altura / 2,
@@ -60,14 +57,12 @@ class Barra {
   base() { return this.y + this.altura / 2; }
 }
 
-// ---------- Classe Bola ----------
 class Bola {
   constructor(raio) {
     this.raio = raio;
     this.reiniciar();
   }
 
-  // Volta para o centro e sorteia a direção
   reiniciar() {
     this.x = canvas.width / 2;
     this.y = canvas.height / 2;
@@ -79,7 +74,6 @@ class Bola {
     this.x += this.vx;
     this.y += this.vy;
 
-    // Rebate no teto e no chão
     if (this.y - this.raio < 0 || this.y + this.raio > canvas.height) {
       this.vy *= -1;
     }
@@ -96,7 +90,6 @@ class Bola {
   direita() { return this.x + this.raio; }
 }
 
-// ---------- Jogo ----------
 const VELOCIDADE_BARRA = 7;
 const VELOCIDADE_MAXIMA = 20;
 
@@ -107,22 +100,21 @@ const barraDireita = new Barra(canvas.width - 15, canvas.height / 2, 30, 200);
 let placarEsquerda = 0;
 let placarDireita = 0;
 
-// Teclas pressionadas
 const teclas = {};
 window.addEventListener("keydown", (e) => {
   teclas[e.key.toLowerCase()] = true;
-  musica.play().catch(() => {});
+  musica.play().catch(() => { });
 });
 window.addEventListener("keyup", (e) => {
   teclas[e.key.toLowerCase()] = false;
 });
 
-// Clique reinicia o jogo
+// reinicia o jogo
 window.addEventListener("mousedown", () => {
   placarEsquerda = 0;
   placarDireita = 0;
   bola.reiniciar();
-  musica.play().catch(() => {});
+  musica.play().catch(() => { });
 });
 
 function lerControles() {
@@ -135,8 +127,7 @@ function lerControles() {
   if (teclas["arrowdown"]) barraDireita.velocidade = VELOCIDADE_BARRA;
 }
 
-// Devolve a bola: inverte X, acelera um pouco e muda o ângulo
-// conforme o ponto da barra que foi atingido
+// Devolve a bola e inverte X
 function rebater(barra, direcao) {
   const posicao = (bola.y - barra.y) / (barra.altura / 2); // de -1 a 1
   const novaVelocidade = Math.min(Math.abs(bola.vx) * 1.1, VELOCIDADE_MAXIMA);
@@ -148,7 +139,6 @@ function verificarColisoes() {
   const dentroEsquerda = bola.y > barraEsquerda.topo() && bola.y < barraEsquerda.base();
   const dentroDireita = bola.y > barraDireita.topo() && bola.y < barraDireita.base();
 
-  // Só rebate se a bola estiver indo na direção da barra
   if (bola.vx < 0 && bola.esquerda() <= barraEsquerda.direita() && dentroEsquerda) {
     rebater(barraEsquerda, 1);
     tocar(somEsquerda);
@@ -184,7 +174,7 @@ function desenharPlacar() {
 function atualizar() {
   lerControles();
 
-  barraDireita.x = canvas.width - 15; // acompanha o tamanho da tela
+  barraDireita.x = canvas.width - 15;
   barraEsquerda.mover();
   barraDireita.mover();
   bola.mover();
@@ -212,5 +202,4 @@ function loop() {
   desenhar();
   requestAnimationFrame(loop);
 }
-
 loop();
